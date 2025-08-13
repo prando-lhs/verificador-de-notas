@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificador de Notas</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+  }
+  h1 {
+    color: #2c3e50;
+  }
+  .container {
+    background: white;
+    padding: 20px 30px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 500px;
+  }
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+  }
+  input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px;
+    width: 100%;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #2980b9;
+  }
+  .resultado {
+    margin-top: 20px;
+    font-size: 16px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: #ecf0f1;
+  }
+</style>
+</head>
+<body>
+
+<h1>Verificador de Notas</h1>
+<div class="container">
+  <label for="notasTurma">Notas da Turma (separadas por vírgula):</label>
+  <input type="text" id="notasTurma" placeholder="Ex: 92,88,12,77,57,100">
+
+  <label for="notaAluno">Nota do Aluno:</label>
+  <input type="number" id="notaAluno" placeholder="Ex: 77">
+
+  <button onclick="exibirResultado()">Verificar Resultado</button>
+
+  <div id="saida" class="resultado"></div>
+</div>
+
+<script>
+// Passo 1 - Calcular média
+function calcularMedia(notas) {
+  let soma = 0;
+  for (let i = 0; i < notas.length; i++) {
+    soma += notas[i];
+  }
+  return soma / notas.length;
+}
+
+// Passo 2 - Converter nota para conceito
+function obterConceito(nota) {
+  if (nota === 100) {
+    return "A++";
+  } else if (nota >= 90 && nota <= 99) {
+    return "A";
+  } else if (nota >= 80 && nota <= 89) {
+    return "B";
+  } else if (nota >= 70 && nota <= 79) {
+    return "C";
+  } else if (nota >= 60 && nota <= 69) {
+    return "D";
+  } else {
+    return "F";
+  }
+}
+
+// Passo 3 - Verificar aprovação
+function temAprovacao(nota) {
+  return obterConceito(nota) !== "F";
+}
+
+// Passo 4 - Mensagem final
+function mensagemAluno(notasTurma, notaAluno) {
+  let media = calcularMedia(notasTurma).toFixed(1);
+  let conceito = obterConceito(notaAluno);
+  let aprovado = temAprovacao(notaAluno);
+
+  if (aprovado) {
+    return "Média da turma: " + media + ". Seu conceito: " + conceito + ". Você foi aprovado(a) no curso.";
+  } else {
+    return "Média da turma: " + media + ". Seu conceito: " + conceito + ". Você foi reprovado(a) no curso.";
+  }
+}
+
+// Função para exibir resultado na tela
+function exibirResultado() {
+  let entradaNotas = document.getElementById("notasTurma").value;
+  let notaAluno = parseFloat(document.getElementById("notaAluno").value);
+
+  if (!entradaNotas || isNaN(notaAluno)) {
+    document.getElementById("saida").innerHTML = "Por favor, insira dados válidos.";
+    return;
+  }
+
+  let notasTurma = entradaNotas.split(",").map(num => parseFloat(num.trim())).filter(num => !isNaN(num));
+
+  let mensagem = mensagemAluno(notasTurma, notaAluno);
+  document.getElementById("saida").innerHTML = mensagem;
+}
+</script>
+
+</body>
+</html>
